@@ -46,6 +46,21 @@ RSpec.describe 'Article Image View', type: :system do
       wait.until { page.find('div.imagePreview img')[:src].include?("/#{images[1].id}") }
     end
 
+    it 'rotates the current image clockwise without changing the attachment' do
+      first('.ticket-article-item .js-preview').click
+
+      image = find('div.imagePreview img')
+      original_source = image[:src]
+
+      click_on 'Rotate right'
+      expect(image[:style]).to include('rotate(90deg)')
+      expect(image[:src]).to eq(original_source)
+
+      3.times { click_on 'Rotate right' }
+      expect(image[:style]).to include('rotate(0deg)')
+      expect(image[:src]).to eq(original_source)
+    end
+
     # Ported from test/browser/agent_ticket_zoom_hide_test.rb: navigating to
     #   another ticket closes an open preview modal.
     it 'does close the preview modal when switching to another ticket' do

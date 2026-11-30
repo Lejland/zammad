@@ -6,13 +6,19 @@ class App.TicketZoomArticleImageView extends App.ControllerModal
   head: ''
   dynamicSize: true
   nextElement: null
+  leftButtons: [{
+    text: __('Rotate right')
+    className: 'js-rotate-right'
+  }]
 
   events:
-    'submit form':      'submit'
-    'click .js-cancel': 'cancel'
-    'click .js-close':  'cancel'
+    'submit form':            'submit'
+    'click .js-cancel':       'cancel'
+    'click .js-close':        'cancel'
+    'click .js-rotate-right': 'rotateRight'
 
   constructor: ->
+    @rotation = 0
     super
     @unbindAll()
     $(document).on('keydown.image_preview', (e) =>
@@ -33,6 +39,23 @@ class App.TicketZoomArticleImageView extends App.ControllerModal
   content: ->
     @image = @image.replace(/view=preview/, 'view=inline')
     "<div class=\"centered imagePreview\">#{@image}</div>"
+
+  rotateRight: (event) =>
+    event.preventDefault()
+    @rotation = (@rotation + 90) % 360
+
+    image = @el.find('.imagePreview img')
+    preview = @el.find('.imagePreview')
+    image.css('transform', "rotate(#{@rotation}deg)")
+
+    imageWidth = image[0]?.clientWidth
+    imageHeight = image[0]?.clientHeight
+    return if !imageWidth || !imageHeight
+
+    if @rotation % 180
+      preview.css(minWidth: imageHeight, minHeight: imageWidth)
+    else
+      preview.css(minWidth: imageWidth, minHeight: imageHeight)
 
   onSubmit: =>
     @image = @image.replace(/(\?|)view=(preview|inline)/, '')
